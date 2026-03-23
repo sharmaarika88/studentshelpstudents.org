@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Students Help Students</title>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+</head>
+
+<body>
+  <h1>📚 Students Help Students</h1>
+
+  <!-- AUTH -->
+  <div id="auth">
+    <input id="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+    <button onclick="signup()">Sign Up</button>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- POST NOTES -->
+  <div id="app" style="display:none;">
+    <h2>Upload Notes</h2>
+
+    <select id="class">
+      <option>AP Literature</option>
+      <option>AP US History</option>
+      <option>AP Biology</option>
+      <option>AP Calculus</option>
+    </select>
+
+    <input id="note" placeholder="Paste your notes here">
+    <button onclick="postNote()">Post</button>
+
+    <h2>All Notes</h2>
+    <div id="notes"></div>
+  </div>
+
+<script>
+  // 🔥 REPLACE THIS WITH YOUR FIREBASE CONFIG
+  const firebaseConfig = {
+    apiKey: "YOUR_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  function signup() {
+    auth.createUserWithEmailAndPassword(
+      email.value, password.value
+    );
+  }
+
+  function login() {
+    auth.signInWithEmailAndPassword(
+      email.value, password.value
+    );
+  }
+
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      document.getElementById("auth").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      loadNotes();
+    }
+  });
+
+  function postNote() {
+    db.collection("notes").add({
+      class: document.getElementById("class").value,
+      text: document.getElementById("note").value
+    });
+  }
+
+  function loadNotes() {
+    db.collection("notes").onSnapshot(snapshot => {
+      let html = "";
+      snapshot.forEach(doc => {
+        let note = doc.data();
+        html += `<p><b>${note.class}</b>: ${note.text}</p>`;
+      });
+      document.getElementById("notes").innerHTML = html;
+    });
+  }
+</script>
+
+</body>
+</html>
